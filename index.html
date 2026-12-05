@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Match four Christmas joke setups to their punchlines in a free family and classroom game.">
+  <meta name="theme-color" content="#143e34">
+  <title>Match the Punchline | Christmas Jokes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Trebuchet MS, system-ui, sans-serif;
+      color: #16362f;
+      background: #faf4e8;
+      --pine: #143e34;
+      --ink: #16362f;
+      --berry: #862e3e;
+      --paper: #fffdf6;
+      --line: #d8cebc;
+      --mint: #e3ede1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .masthead { overflow: hidden; color: #fffdf6; background: var(--pine); border-bottom: .45rem solid #eac887; }
+    .masthead-inner, main { max-width: 64rem; margin-inline: auto; }
+    .masthead-inner { position: relative; padding: 2.4rem 1.5rem 2rem; }
+    .masthead h1 { position: relative; max-width: 14ch; margin: 0; font: 700 clamp(2.5rem, 6.5vw, 4.6rem)/.98 Georgia, serif; }
+    .masthead p { position: relative; max-width: 48ch; color: #f3eedf; margin: .9rem 0 0; line-height: 1.45; }
+    .tag-pair { position: absolute; inset: .75rem 4.8rem 0 auto; width: 10rem; pointer-events: none; }
+    .tag-pair::before, .tag-pair::after { content: ""; position: absolute; width: 5.25rem; height: 7rem; border: .12rem dashed #f4eddb; border-radius: .45rem; }
+    .tag-pair::before { top: .8rem; left: .6rem; transform: rotate(-16deg); background: #286252; }
+    .tag-pair::after { top: 1.75rem; left: 4rem; transform: rotate(15deg); background: #9e4350; }
+    main { padding: 1.35rem 1.5rem 2rem; }
+    .scorebar { display: flex; gap: .8rem; align-items: center; justify-content: space-between; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+    .scorebar p { margin: 0; font-weight: 700; }
+    .reset { background: transparent; border: 1px solid var(--berry); color: var(--berry); border-radius: .3rem; padding: .52rem .8rem; }
+    button { font: inherit; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: .17rem solid #ae6a20; outline-offset: .16rem; }
+    .status { min-height: 1.6em; margin: .9rem 0 1rem; line-height: 1.45; }
+    .status[data-state="retry"] { color: var(--berry); font-weight: 700; }
+    .status[data-state="complete"] { color: var(--pine); font-weight: 700; }
+    .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.65rem, 3vw, 1.7rem); }
+    h2 { margin: 0 0 .6rem; font: 700 1.27rem/1.15 Georgia, serif; }
+    .cards { display: grid; gap: .55rem; }
+    .card { position: relative; text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-inline-start: .24rem solid #587e65; border-radius: .35rem; width: 100%; min-height: 3.75rem; padding: .58rem .7rem; line-height: 1.33; }
+    .punchlines .card { border-inline-start-color: var(--berry); }
+    .card:not([aria-disabled="true"]):hover { background: #f0e8d6; }
+    .card[aria-pressed="true"] { background: var(--pine); color: #fffdf6; border-color: var(--pine); }
+    .card[aria-disabled="true"] { cursor: default; background: var(--mint); border-color: #a5bca6; }
+    .matched { display: block; margin-top: .2rem; font-size: .78rem; font-weight: 700; }
+    .resources { border-top: 1px solid var(--line); margin-top: 1.45rem; padding-top: .9rem; }
+    .resources p { margin: 0; display: flex; gap: .5rem 1.25rem; flex-wrap: wrap; }
+    .resources a { color: var(--berry); font-weight: 700; text-underline-offset: .18em; }
+    @media (min-width: 55rem) { .masthead h1 { max-width: none; } }
+    @media (max-width: 40rem) {
+      .masthead-inner { padding: 1.65rem 1rem 1.45rem; }
+      .tag-pair { right: -2.5rem; opacity: .42; }
+      main { padding-inline: 1rem; }
+      h2 { font-size: 1.05rem; }
+      .card { font-size: .9rem; min-height: 5.25rem; padding-inline: .48rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="tag-pair" aria-hidden="true"></span>
+      <h1>Match the Punchline</h1>
+      <p>Pick a Christmas joke setup, then find its punchline. Make all four matches.</p>
+    </div>
+  </header>
+  <main>
+    <div class="scorebar">
+      <p id="progress">0 of 4 matched</p>
+      <button class="reset" id="reset" type="button">Shuffle and start over</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="board">
+      <section aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Joke setups</h2>
+        <div class="cards" id="setups"></div>
+      </section>
+      <section class="punchlines" aria-labelledby="punchline-heading">
+        <h2 id="punchline-heading">Punchlines</h2>
+        <div class="cards" id="punchlines"></div>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to play. The links below work without it.</p></noscript>
+    <section class="resources" aria-labelledby="resources-heading">
+      <h2 id="resources-heading">Keep playing</h2>
+      <p>
+        <a href="https://christmasjokes.org/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=christmas_2026#classroom">Print classroom joke slips</a>
+        <a href="https://christmasjokes.org/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=christmas_2026#riddles">Try more Christmas riddles</a>
+      </p>
+    </section>
+  </main>
+  <script>
+    const jokes = [
+      { setup: "Why did the snowman bring a thermometer to school?", punchline: "He wanted to see how cool his class was." },
+      { setup: "Why did the candy cane get a job at the coatroom?", punchline: "It already had a hook." },
+      { setup: "Why did the Christmas tree practice before the talent show?", punchline: "It wanted to spruce up its act." },
+      { setup: "Why did the reindeer bring graph paper on the flight?", punchline: "It wanted to plot its own course." }
+    ];
+    const setups = document.getElementById("setups");
+    const punchlines = document.getElementById("punchlines");
+    const status = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const reset = document.getElementById("reset");
+    const selectedMatches = new Map();
+    let chosen = null;
+
+    function shuffledIndices() {
+      const order = jokes.map((_, index) => index);
+      for (let tail = order.length - 1; tail > 0; tail -= 1) {
+        const other = Math.floor(Math.random() * (tail + 1));
+        [order[tail], order[other]] = [order[other], order[tail]];
+      }
+      return order;
+    }
+
+    function showStatus(message, state = "") {
+      status.dataset.state = state;
+      status.textContent = message;
+    }
+
+    function selectSetup(index) {
+      if (selectedMatches.has(index)) return;
+      chosen = index;
+      for (const setup of setups.children) {
+        setup.setAttribute("aria-pressed", String(Number(setup.dataset.index) === index));
+      }
+      showStatus("Now choose a punchline.");
+    }
+
+    function selectPunchline(index) {
+      if (selectedMatches.has(index)) return;
+      if (chosen === null) {
+        showStatus("Choose a setup first.");
+        return;
+      }
+      if (chosen !== index) {
+        showStatus("That punchline belongs to another setup. Try again.", "retry");
+        return;
+      }
+
+      const number = selectedMatches.size + 1;
+      selectedMatches.set(index, number);
+      chosen = null;
+      for (const list of [setups, punchlines]) {
+        const match = Array.from(list.children).find(card => Number(card.dataset.index) === index);
+        match.setAttribute("aria-disabled", "true");
+        match.removeAttribute("aria-pressed");
+        match.tabIndex = -1;
+        const label = document.createElement("span");
+        label.className = "matched";
+        label.textContent = "Matched pair " + number;
+        match.append(label);
+      }
+
+      progress.textContent = number + " of " + jokes.length + " matched";
+      if (number === jokes.length) {
+        showStatus("All four jokes matched! Read your favorite one aloud.", "complete");
+        reset.focus();
+      } else {
+        showStatus("That’s a match. Pick another setup.");
+        setups.querySelector('.card:not([aria-disabled="true"])').focus();
+      }
+    }
+
+    function cards(order, type) {
+      return order.map(index => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card";
+        button.dataset.index = index;
+        button.textContent = jokes[index][type];
+        if (type === "setup") button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => {
+          if (type === "setup") selectSetup(index);
+          else selectPunchline(index);
+        });
+        return button;
+      });
+    }
+
+    function start() {
+      chosen = null;
+      selectedMatches.clear();
+      setups.replaceChildren(...cards(shuffledIndices(), "setup"));
+      punchlines.replaceChildren(...cards(shuffledIndices(), "punchline"));
+      progress.textContent = "0 of " + jokes.length + " matched";
+      showStatus("Choose a setup to begin.");
+    }
+
+    reset.addEventListener("click", start);
+    start();
+  </script>
+</body>
+</html>
